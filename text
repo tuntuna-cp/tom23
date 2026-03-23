@@ -1,0 +1,528 @@
+// water jug
+
+from collections import defaultdict
+
+jug1, jug2, aim = 4, 3, 2
+visited = defaultdict(lambda: False)
+
+def waterJugSolver(amt1, amt2):
+
+    if visited[(amt1, amt2)]:
+        return False
+
+    visited[(amt1, amt2)] = True
+    print("\nCurrent State -> Jug1:", amt1, "Liters , Jug2:", amt2, "Liters")
+
+    if (amt1 == aim and amt2 == 0) or (amt2 == aim and amt1 == 0):
+        print("\n�� Goal Achieved! Required", aim, "liters measured.")
+        return True
+
+    if amt1 > 0:
+        print("Action: Empty Jug 1")
+        if waterJugSolver(0, amt2):
+            return True
+
+    if amt2 > 0:
+        print("Action: Empty Jug 2")
+        if waterJugSolver(amt1, 0):
+            return True
+
+    if amt1 < jug1:
+        print("Action: Fill Jug 1 to", jug1, "Liters")
+        if waterJugSolver(jug1, amt2):
+            return True
+
+    if amt2 < jug2:
+
+        print("Action: Fill Jug 2 to", jug2, "Liters")
+        if waterJugSolver(amt1, jug2):
+            return True
+
+    pour = min(amt2, jug1 - amt1)
+    if pour > 0:
+        print("Action: Pour", pour, "Liters from Jug 2 to Jug 1")
+        if waterJugSolver(amt1 + pour, amt2 - pour):
+            return True
+
+    pour = min(amt1, jug2 - amt2)
+    if pour > 0:
+        print("Action: Pour", pour, "Liters from Jug 1 to Jug 2")
+        if waterJugSolver(amt1 - pour, amt2 + pour):
+            return True
+
+    return False
+
+print("=== Water Jug Problem Solver ===")
+print("Jug1 Capacity:", jug1, "Liters")
+print("Jug2 Capacity:", jug2, "Liters")
+print("Target:", aim, "Liters\n")
+print("Starting from both jugs empty (0,0)\n")
+
+waterJugSolver(0, 0)  
+
+
+// Tic-Tac-Toe
+
+def print_board(board):
+    for row in board:
+        print(" | ".join(row))
+        print("-" * 9)
+
+def check_winner(board):
+    # Check rows and columns
+    for i in range(3):
+        if board[i][0] == board[i][1] == board[i][2] != ' ':
+            return board[i][0]
+        if board[0][i] == board[1][i] == board[2][i] != ' ':
+            return board[0][i]
+
+    # Check diagonals
+    if board[0][0] == board[1][1] == board[2][2] != ' ':
+        return board[0][0]
+    if board[0][2] == board[1][1] == board[2][0] != ' ':
+        return board[0][2]
+
+    return None
+
+def is_draw(board):
+    return all(cell != ' ' for row in board for cell in row)
+
+def tic_tac_toe():
+    board = [[' ' for _ in range(3)] for _ in range(3)]
+    player = 'X'
+
+    while True:
+        print_board(board)
+        try:
+            row, col = map(int, input(
+                f"Player {player}, enter row and column (0-2, space-separated): "
+            ).split())
+
+            if row not in range(3) or col not in range(3):
+                print("Invalid position! Use values between 0 and 2.")
+                continue
+
+            if board[row][col] != ' ':
+                print("Cell already taken, try again.")
+                continue
+
+        except ValueError:
+            print("Invalid input format! Enter two numbers like: 1 2")
+            continue
+
+        board[row][col] = player
+        winner = check_winner(board)
+
+        if winner:
+            print_board(board)
+            print(f"Player {winner} wins!")
+            break
+        elif is_draw(board):
+            print_board(board)
+            print("It's a draw!")
+            break
+
+        # Switch player
+        player = 'O' if player == 'X' else 'X'
+
+if __name__ == "__main__":
+    tic_tac_toe()
+
+//Linear regression
+
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_squared_error, r2_score, mean_absolute_error
+
+print("&quot;Linear Regression: House Price Prediction \n&quot;")
+
+print("&quot;Step 1: Loading the Boston Housing Dataset...&quot;")
+data_url = "&quot;http://lib.stat.cmu.edu/datasets/boston&quot;"
+raw_df = pd.read_csv(data_url, sep="&quot;\s+&quot;", skiprows=22, header=None)
+print("&quot;Dataset successfully loaded.&quot;")
+print("&quot;Shape of raw dataset:&quot;", raw_df.shape)
+
+print("&quot;First 5 rows of raw dataset:\n&quot;")
+print(raw_df.head())
+
+print("&quot;\nStep 2: Preparing features (X) and target variable (y)...&quot;")
+data = np.hstack([raw_df.values[::2, :], raw_df.values[1::2, :2]])
+target = raw_df.values[1::2, 2]
+print("&quot;Feature matrix (X) shape:&quot;", data.shape)
+print("&quot;Target vector (y) shape:&quot;", target.shape)
+print("&quot;\nExample Feature Row:&quot;", data[0])
+print("&quot;Example Target Value (House Price):&quot;", target[0])
+
+print("&quot;\nStep 3: Splitting dataset into training and testing sets...&quot;")
+X_train, X_test, y_train, y_test = train_test_split(
+    data, target, test_size=0.2, random_state=42
+)
+print("&quot;Training data size:&quot;", X_train.shape)
+print("&quot;Testing data size:&quot;", X_test.shape)
+
+print("&quot;\nStep 4: Creating Linear Regression Model...&quot;")
+model = LinearRegression()
+print("&quot;Model created successfully.&quot;")
+
+print("&quot;\nStep 5: Training the model using training data...&quot;")
+
+model.fit(X_train, y_train)
+print("&quot;Model training completed.&quot;")
+
+print("&quot;\nStep 6: Making predictions on the test dataset...&quot;")
+y_pred = model.predict(X_test)
+print("&quot;Predictions generated successfully.&quot;")
+print("&quot;\nSample Predictions (Actual vs Predicted):&quot;")
+for i in range(5):
+    print("&quot;Actual Price:&quot;", y_test[i], "&quot; | Predicted Price:&quot;",
+          y_pred[i])
+
+print("&quot;\nStep 7: Evaluating model performance...&quot;")
+
+mae = mean_absolute_error(y_test, y_pred)
+mse = mean_squared_error(y_test, y_pred)
+r2 = r2_score(y_test, y_pred)
+print("&quot;\nModel Evaluation Metrics \n&quot;")
+print("&quot;Mean Absolute Error (MAE):&quot;", mae)
+print("&quot;MAE tells the average absolute difference between predicted and actual
+values.&quot;")
+print("&quot;\nMean Squared Error (MSE):&quot;", mse)
+print("&quot;MSE penalizes larger errors more than smaller errors.&quot;")
+print("&quot;\nR-squared Score:&quot;", r2)
+print("&quot;R² indicates how well the model explains the variance in the data.&quot;")
+
+print("&quot;Closer to 1 means better prediction accuracy.&quot;")
+
+print("&quot;\nStep 8: Visualizing Actual vs Predicted House Prices...&quot;")
+plt.scatter(X_test[:, 0], y_test, label="&quot;Actual Prices&quot;")
+plt.scatter(X_test[:, 0], y_pred, label="&quot;Predicted Prices&quot;")
+plt.xlabel("&quot;Feature (Example: CRIM or RM)&quot;")
+plt.ylabel("&quot;House Price&quot;")
+plt.title("&quot;Linear Regression - House Price Prediction&quot;")
+plt.legend()
+plt.show()
+
+print("&quot;\nVisualization completed.&quot;")
+print("&quot;Blue points represent actual prices, and predicted points show model
+predictions.&quot;")
+
+
+// Logistic Regression:
+
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score, confusion_matrix
+from sklearn.metrics import mean_absolute_error, r2_score, mean_squared_error
+
+print("&quot;\n Logistic Regression Example: Adult Prediction Using Age \n&quot;")
+
+print("&quot;Step 1: Creating dataset with Age and Adult classification...\n&quot;")
+
+data = {
+    &#39;Age&#39;: [12, 15, 18, 22, 25, 30, 17, 13, 19, 21],
+    &#39;Adult&#39;: [0, 0, 1, 1, 1, 1, 0, 0, 1, 1]
+}
+
+df = pd.DataFrame(data)
+print("&quot;Dataset Created Successfully:\n&quot;")
+print(df)
+
+print("&quot;\nStep 2: Separating Independent and Dependent Variables&quot;")
+X = df[[&#39;Age&#39;]]
+y = df[[&#39;Adult&#39;]]
+
+print("&quot;\nIndependent Variable (X): Age&quot;")
+print(X)
+print("&quot;\nTarget Variable (y): Adult&quot;")
+print(y)
+
+print("&quot;\nStep 3: Splitting dataset into Training and Testing sets&quot;")
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+print("&quot;Training set size:&quot;", X_train.shape[0])
+print("&quot;Testing set size:&quot;", X_test.shape[0])
+
+print("&quot;\nStep 4: Creating Logistic Regression Model&quot;")
+logreg = LogisticRegression()
+print("&quot;Model Created Successfully&quot;")
+
+print("&quot;\nStep 5: Training the Logistic Regression Model...&quot;")
+logreg.fit(X_train, y_train.values.ravel())
+print("&quot;Model Training Completed&quot;")
+
+print("&quot;\nStep 6: Making Predictions on Test Data&quot;")
+y_pred = logreg.predict(X_test)
+
+print("&quot;Predicted Values:&quot;", y_pred)
+print("&quot;\nActual Values:&quot;", y_test.values.ravel())
+
+print("&quot;\n===== Model Evaluation =====&quot;")
+
+accuracy = accuracy_score(y_test, y_pred)
+print("&quot;\nAccuracy of the Model:&quot;", accuracy)
+
+conf_matrix = confusion_matrix(y_test, y_pred)
+print("&quot;\nConfusion Matrix:&quot;")
+print(conf_matrix)
+
+mae = mean_absolute_error(y_test, y_pred)
+print("&quot;\nMean Absolute Error (MAE):&quot;", mae)
+
+mse = mean_squared_error(y_test, y_pred)
+print("&quot;\nMean Squared Error (MSE):&quot;", mse)
+
+r2 = r2_score(y_test, y_pred)
+print("&quot;\nR-Squared Score:&quot;", r2)
+
+print("&quot;\nModel evaluation completed successfully.&quot;")
+
+
+
+
+
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+1. Implement basic operations on Strings.
+Code:
+name = &quot;Ashish&quot;
+print(name)
+print(len(name))
+print(name.upper())
+print(name.lower())
+print(name.replace(&quot;Ashish&quot;, &quot;Ash&quot;))
+print(name[0:6])
+print(&quot;MCA&quot; in name)
+Output:
+
+2. Write a Python program to print the following string in a specific format
+Sample String : &amp;quot;Twinkle, twinkle, little star, How I wonder what you are! Up above
+the world so high, Like a diamond in the sky. Twinkle, twinkle, little star, How I wonder
+what you are&amp;quot;
+Output :
+Twinkle, twinkle, little star,
+How I wonder what you are!
+Up above the world so high,
+Like a diamond in the sky.
+Twinkle, twinkle, little star,
+How I wonder what you are
+Code:
+print(&quot;Twinkle, twinkle, little star,&quot;)
+print(&quot;How I wonder what you are!&quot;)
+print(&quot;Up above the world so high,&quot;)
+print(&quot;Like a diamond in the sky.&quot;)
+print(&quot;Twinkle, twinkle, little star,&quot;)
+print(&quot;How I wonder what you are&quot;)
+Output:
+
+3. Implement basic operations on SET.
+Code:
+s = {1, 2, 3, 4}
+s.add(5)
+s.remove(2)
+s2 = {3, 4, 5, 6}
+print(s.union(s2))
+print(s.intersection(s2))
+print(s.difference(s2))
+Output:
+
+4. Implement basic operations on LIST.
+Code:
+lst = [10, 20, 30, 40]
+lst.append(50)
+lst.insert(1, 15)
+lst.remove(30)
+print(lst)
+print(lst[0])
+print(lst[-1])
+print(len(lst))
+Output:
+
+5. Implement basic operations on Dictionary.
+Code:
+d = {&quot;Name&quot;: &quot;Ashish&quot;, &quot;Course&quot;: &quot;MCA&quot;, &quot;Roll&quot;: 35}
+print(d)
+print(d[&quot;Name&quot;])
+d[&quot;Percentage&quot;] = 85
+del d[&quot;Course&quot;]
+print(d.keys())
+print(d.values())
+Output:
+
+6. Implement basic operations on Basic Math Functions.
+Code:
+import math
+print(abs(-10))
+print(pow(2, 3))
+print(math.sqrt(25))
+print(math.ceil(4.3))
+print(math.floor(4.7))
+Output:
+
+7. Write a Python program which accepts the radius of a circle from the user and
+computes the area.
+Code:
+r = float(input(&quot;Enter radius: &quot;))
+area = 3.14 * r * r
+print(&quot;Area of circle:&quot;, area)
+Output:
+
+8. Write a Python program which accepts a sequence of comma-separated numbers
+from the user and generates a list and a tuple with those numbers
+Code:
+values = input(&quot;Enter numbers separated by comma: &quot;)
+lst = values.split(&quot;,&quot;)
+tup = tuple(lst)
+print(lst)
+print(tup)
+Output:
+
+9. Write a Python program to display the first and last colors from the following list.
+color_list = [&amp;quot;Red&amp;quot;,&amp;quot;Green&amp;quot;,&amp;quot;White&amp;quot;
+,&amp;quot;Black&amp;quot;]
+Code:
+color_list = [&quot;Red&quot;,&quot;Green&quot;,&quot;White&quot;,&quot;Black&quot;]
+print(color_list[0])
+print(color_list[-1])
+Output:
+
+10. Write a Python program to calculate the number of days between two dates.
+Sample dates : (2014, 7, 2), (2014, 7, 11)
+Code:
+from datetime import date
+d1 = date(2014, 7, 2)
+d2 = date(2014, 7, 11)
+print((d2 - d1).days)
+Output:
+
+11. Write a Python program to display the current date and time.
+Code:
+import datetime
+print(&quot;Name: Ashish Roll no 35 (MCA)\n&quot;) now =
+datetime.datetime.now()
+print(&quot;Current Date and Time:&quot;, now)
+Output:
+
+12. Write a Python program to print the calendar of a given month and year.
+Code:
+import calendar
+print(&quot;Name: Ashish Roll no 35 (MCA)\n&quot;)
+year = int(input(&quot;Enter Year: &quot;))
+month = int(input(&quot;Enter Month: \n&quot;))
+print(f&quot;Calendar of {year} {month} is given below:\n&quot;)
+print(calendar.month(year, month))
+Output:
+
+13. Write a program to perform addition of arrays using Numpy.
+Code:
+import numpy as np
+print(&quot;Name: Ashish Roll no 35 (MCA)\n&quot;) array1 = np.array([1, 2, 3])
+array2 = np.array([4, 5, 6])
+result = array1 + array2
+print(&quot;Array 1:&quot;, array1)
+print(&quot;Array 2:&quot;, array2)
+print(&quot;Addition of Arrays :&quot;, result)
+Output:
+
+14. Write a program to create a panda series of Student Name with index roll no.
+Code:
+import pandas as pd
+print(&quot;Name: Ashish Roll no 35 (MCA)\n&quot;) roll_no = [1, 2, 3, 4]
+names = [&quot;Ashish&quot;, &quot;Kiran&quot;, &quot;Rupal&quot;, &quot;Shital&quot;]
+percentage = [80, 88, 70, 90]
+name_series = pd.Series(names, index=roll_no)
+percentage_series = pd.Series(percentage, index=roll_no)
+print(&quot;\nStudent Name Series:&quot;)
+print(name_series)
+print(&quot;\nStudent Percentage Series:&quot;)
+print(percentage_series)
+
+Output:
+
+15. Write a program to to create the following Table
+
+Roll No Name Percentage
+1 Ashish 80
+2 Kiran 88
+3 Rupal 70
+4 Shital 90
+
+Code:
+import pandas as pd
+print(&quot;Name: Ashish Roll no 35 (MCA)\n&quot;) data = {
+&quot;Roll No&quot;: [1, 2, 3, 4],
+&quot;Name&quot;: [&quot;Ashish&quot;, &quot;Kiran&quot;, &quot;Rupal&quot;, &quot;Shital&quot;],
+&quot;Percentage&quot;: [80, 88, 70, 90]
+}
+df = pd.DataFrame(data)
+print(&quot;\nStudent Table:&quot;)
+print(df)
+
+Output:
+
+16. Write a program to enter sentences and convert it into data frames.
+Code:
+import pandas as pd
+print(&quot;Name: Ashish Roll no 35 (MCA)\n&quot;) sentence = input(&quot;Enter a
+sentence: &quot;)
+words = sentence.split()
+df = pd.DataFrame(words, columns=[&quot;Words&quot;])
+print(&quot;\nDataFrame of the given sentence is : :&quot;)
+print(df)
+
+Output:
+
+17. Write a program to import the employee data from the file.
+Code:
+import pandas as pd
+print(&quot;Name: Ashish Roll no 35 (MCA)\n&quot;)
+df = pd.read_csv(&quot;C:/Users/vikas_kvbdg9z/Music/Employee_Data.csv&quot;)
+print(&quot;\nEmployee Data:&quot;)
+print(df)
+Output:
+
+18. Write a program to demonstrate line graph.
+Code:
+import matplotlib.pyplot as plt
+print(&quot;Name: Ashish Roll no 35 (MCA)\n&quot;) x = [1, 2, 3, 4]
+y = [80, 88, 70, 90]
+plt.plot(x, y, marker=&#39;o&#39;)
+plt.title(&quot;Line Graph of Percentage&quot;)
+plt.xlabel(&quot;Roll No&quot;)
+plt.ylabel(&quot;Percentage&quot;)
+plt.show()
+Output:
+
+19. Write a program to demonstrate pie chart.
+Code:
+Code:
+import matplotlib.pyplot as plt
+
+print(&quot;Name: Ashish Roll no 35 (MCA)\n&quot;)
+labels = [&quot;Ashish&quot;, &quot;Kiran&quot;, &quot;Rupal&quot;, &quot;Shital&quot;]
+sizes = [80, 88, 70, 90]
+plt.pie(sizes, labels=labels, autopct=&#39;%1.1f%%&#39;)
+plt.title(&quot;Pie Chart of Student Percentage&quot;)
+plt.show()
+
+Output:
+
+20. Write a program to import years of experience and salary dataset and
+generate bar charts.
+Code:
+import pandas as pd
+import matplotlib.pyplot as plt
+print(&quot;Ashish Roll no 35 Studying in MCA&quot;)
+
+df = pd.read_csv(&quot;C:/Users/vikas_kvbdg9z/Music/Employee_Data.csv&quot;)
+print(&quot;\nDataset:&quot;)
+print(df)
+plt.bar(df[&quot;YearsExperience&quot;], df[&quot;Salary&quot;], color=&#39;skyblue&#39;)
+plt.title(&quot;Bar Chart of Experience vs Salary&quot;)
+plt.xlabel(&quot;Years of Experience&quot;)
+plt.ylabel(&quot;Salary&quot;)
+plt.show()
